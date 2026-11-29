@@ -1,0 +1,13 @@
+I built a 3D globe toy for kids this month. Ten landmarks, original geometry, own interaction design. The 3D wasn't the hard part.
+
+The hard part was borders. The basemap data I used flags a long list of places as "disputed," and some of those flags are real political disputes while others are just coastline artifacts with no controversy behind them at all.
+
+A toy aimed at kids is the last place I wanted to take a side on a live geopolitical question. So I picked one rule and applied it everywhere, no exceptions: drop the fake disputes, and for the real ones, use one neutral label uniformly instead of judging each territory on its own. The moment you start making exceptions for the disputes you personally know about, you've made a statement by omission about the ones you don't.
+
+The smallest bug, meanwhile, only showed up when I actually held a phone sideways: the landmark card was colliding with the on-screen controls on short landscape screens. No amount of desktop testing caught that. Some bugs only exist in your hand.
+
+Three things I'm keeping from this: set up CI before features, not after. Make sure every fact you print is actually true, not just plausible. And when a domain forces an opinion you don't want to give, replace it with one consistent rule instead of a hundred individual judgment calls.
+
+Full write-up:
+
+#WebDevelopment #ThreeJS #SideProject #ProductDesign #Cartography

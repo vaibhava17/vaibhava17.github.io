@@ -343,6 +343,18 @@ export const otherProjects: Project[] = [
     category: "AI automation / career tools",
     status: "Active, personal tool",
   },
+  {
+    title: "Terra Toy",
+    tagline: "Original interactive 3D globe toy for kids, own assets",
+    description:
+      "A spinnable, zoomable 3D globe with ten landmark models, each with its own icon, info card and deep-linkable focus view. Includes a neutral, consistently-applied policy for rendering disputed territory on the basemap.",
+    value: "",
+    tech: ["TypeScript", "Three.js", "CI/e2e"],
+    category: "Web app / interactive 3D",
+    status: "Live, deployed",
+    repoUrl: "https://github.com/vaibhava17/terra-toy",
+    liveUrl: "https://terra-toy.heyvaibhav.dev/",
+  },
 ]
 
 export interface Skill {
