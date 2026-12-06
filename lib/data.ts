@@ -355,6 +355,18 @@ export const otherProjects: Project[] = [
     repoUrl: "https://github.com/vaibhava17/terra-toy",
     liveUrl: "https://terra-toy.heyvaibhav.dev/",
   },
+  {
+    title: "commit-pulse",
+    tagline: "Who writes your commits: you, your AI agents, or your automation",
+    description:
+      "Stdlib-only tool that pulls commit history from the GitHub API or a local git repo and splits it by identity (you, your agents, your automation), with SVG charts for weekly volume, daily heatmap and time of day.",
+    value: "",
+    tech: ["Python", "GitHub API", "SVG charts"],
+    category: "Developer tooling / open source",
+    status: "Open source, v0.1.0 released",
+    repoUrl: "https://github.com/vaibhava17/commit-pulse",
+    liveUrl: "https://heyvaibhav.dev/writing/from-three-commits-a-week-to-ninety-seven-a-day/",
+  },
 ]
 
 export interface Skill {
