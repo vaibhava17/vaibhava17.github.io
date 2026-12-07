@@ -27,8 +27,12 @@ export const metadata: Metadata = {
   creator: profile.name,
   alternates: {
     canonical: "/",
-    // the same page for machines: Markdown + JSON (also linked from /llms.txt)
-    types: { "text/markdown": "/index.md", "application/json": "/profile.json" },
+    // the same page for machines: Markdown + JSON (also linked from /llms.txt), plus the writing RSS feed
+    types: {
+      "text/markdown": "/index.md",
+      "application/json": "/profile.json",
+      "application/rss+xml": "/rss.xml",
+    },
   },
   openGraph: {
     type: "profile",

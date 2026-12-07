@@ -11,6 +11,7 @@ const PAGES = [
   { path: "/llms.txt", priority: "0.5" },
   { path: "/profile.json", priority: "0.3" },
   { path: "/writing/", priority: "0.8" },
+  { path: "/rss.xml", priority: "0.3" },
 ]
 
 export function GET() {

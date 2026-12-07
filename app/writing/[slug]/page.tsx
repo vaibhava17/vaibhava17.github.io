@@ -19,6 +19,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   const post = getPost(params.slug)
   if (!post) return {}
   const url = `/writing/${post.slug}/`
+  const image = post.image || "/og.png"
   return {
     title: post.title,
     description: post.summary,
@@ -30,15 +31,16 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
       title: post.title,
       description: post.summary,
       publishedTime: post.date,
+      modifiedTime: post.updated || post.date,
       authors: [SITE_URL],
       tags: post.tags,
-      images: [{ url: "/og.png", width: 1200, height: 630 }],
+      images: [{ url: image, width: 1200, height: 630 }],
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description: post.summary,
-      images: ["/og.png"],
+      images: [image],
     },
   }
 }
@@ -54,10 +56,11 @@ export default function PostPage({ params }: { params: { slug: string } }) {
     headline: post.title,
     description: post.summary,
     datePublished: post.date,
+    ...(post.updated && { dateModified: post.updated }),
     keywords: post.tags.join(", "),
     url,
     mainEntityOfPage: url,
-    image: `${SITE_URL}/og.png`,
+    image: `${SITE_URL}${post.image || "/og.png"}`,
     author: {
       "@id": `${SITE_URL}/#person`,
       "@type": "Person",
@@ -65,6 +68,26 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       url: `${SITE_URL}/`,
     },
   }
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 2, name: "Writing", item: `${SITE_URL}/writing/` },
+      { "@type": "ListItem", position: 3, name: post.title, item: url },
+    ],
+  }
+  const faqLd = post.faq.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: post.faq.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      }
+    : null
 
   return (
     <ViewProvider>
@@ -76,6 +99,18 @@ export default function PostPage({ params }: { params: { slug: string } }) {
               type="application/ld+json"
               dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }}
             />
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{
+                __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c"),
+              }}
+            />
+            {faqLd && (
+              <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, "\\u003c") }}
+              />
+            )}
             <a href="/writing/" className="font-mono text-xs text-graphite hover:text-foreground">
               ← writing
             </a>

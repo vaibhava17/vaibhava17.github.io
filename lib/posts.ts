@@ -28,6 +28,13 @@ export interface PostMeta {
   type: PostType
   tags: string[]
   summary: string
+  image?: string // og:image / twitter:image / BlogPosting.image, e.g. /writing/<slug>/og.png (falls back to /og.png)
+  updated?: string // YYYY-MM-DD, BlogPosting.dateModified when the post was edited after publishing
+}
+
+export interface FaqItem {
+  q: string
+  a: string
 }
 
 export interface Post extends PostMeta {
@@ -35,6 +42,7 @@ export interface Post extends PostMeta {
   html: string
   linkedin: string // complete LinkedIn post, ready to paste ("" = generated from the summary)
   readingMinutes: number
+  faq: FaqItem[] // from the body's "## FAQ" section (### question, answer paragraph), for FAQPage schema
 }
 
 const DIR = path.join(process.cwd(), "content", "posts")
@@ -57,15 +65,56 @@ function parse(raw: string, slug: string): { meta: PostMeta; body: string } {
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fm.date))
     throw new Error(`content/posts/${slug}.md: date must be YYYY-MM-DD`)
+  if (fm.updated && !/^\d{4}-\d{2}-\d{2}$/.test(fm.updated))
+    throw new Error(`content/posts/${slug}.md: updated must be YYYY-MM-DD`)
   const tags = (fm.tags || "")
     .replace(/^\[|\]$/g, "")
     .split(",")
     .map((t) => t.trim())
     .filter(Boolean)
   return {
-    meta: { slug, title: fm.title, date: fm.date, type: fm.type, tags, summary: fm.summary },
+    meta: {
+      slug,
+      title: fm.title,
+      date: fm.date,
+      type: fm.type,
+      tags,
+      summary: fm.summary,
+      ...(fm.image && { image: fm.image }),
+      ...(fm.updated && { updated: fm.updated }),
+    },
     body: m[2].trim() + "\n",
   }
+}
+
+/**
+ * FAQPage data from the body's own "## FAQ" section, so the rendered section and the schema can
+ * never drift apart: "### question" headings followed by the answer paragraph(s), e.g.
+ *   ## FAQ
+ *   ### Does X do Y?
+ *   No, because ...
+ */
+function extractFaq(body: string): FaqItem[] {
+  // Locate by level-2 heading boundaries, not a regex lookahead: with the /m flag, $ matches
+  // before ANY newline, not just end of string, so a lazy match up to "\n?$" stops immediately.
+  const headings = [...body.matchAll(/^## .*$/gm)]
+  const idx = headings.findIndex((h) => h[0].trim() === "## FAQ")
+  if (idx === -1) return []
+  const start = headings[idx].index! + headings[idx][0].length
+  const end = idx + 1 < headings.length ? headings[idx + 1].index! : body.length
+  const section = body.slice(start, end)
+  const items: FaqItem[] = []
+  for (const part of section.split(/\n### /).slice(1)) {
+    const nl = part.indexOf("\n")
+    const q = (nl === -1 ? part : part.slice(0, nl)).trim()
+    const a = (nl === -1 ? "" : part.slice(nl + 1))
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") // links -> link text
+      .replace(/[*_`#]/g, "") // strip emphasis/code/heading marks
+      .replace(/\s*\n\s*/g, " ") // one line for schema.org Text
+      .trim()
+    if (q && a) items.push({ q, a })
+  }
+  return items
 }
 
 let cache: Post[] | null = null
@@ -89,6 +138,7 @@ export function getPosts(): Post[] {
         html: marked.parse(body, { async: false }) as string,
         linkedin: fs.existsSync(li) ? fs.readFileSync(li, "utf8").trim() : "",
         readingMinutes: Math.max(1, Math.round(body.split(/\s+/).length / 220)),
+        faq: extractFaq(body),
       }
     })
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug.localeCompare(b.slug)))
