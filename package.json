@@ -9,6 +9,7 @@
     "start": "next start",
     "resume": "node scripts/generate-resume.ts",
     "icon": "node scripts/generate-apple-icon.mjs",
+    "og": "node scripts/generate-og-image.mjs",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

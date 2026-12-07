@@ -159,6 +159,7 @@ export function llmsTxt(): string {
     "## Optional",
     "",
     `- [Everything in one file](${SITE_URL}/llms-full.txt)`,
+    `- [RSS feed of Writing](${SITE_URL}/rss.xml)`,
     "",
   ]
   return s.join("\n")
