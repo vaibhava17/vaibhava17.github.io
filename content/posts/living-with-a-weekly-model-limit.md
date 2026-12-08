@@ -1,77 +1,96 @@
 ---
 title: "Living with a weekly model limit"
 date: 2026-12-06
-updated: 2026-12-07
+updated: 2026-12-08
 type: blog
 tags: [AI agents, LLM ops, rate limiting, multi-agent systems, reliability]
-summary: My agent team runs on a shared weekly usage window, not a per-token bill. What happens when six agents want the good model on the same day, a false alarm that looked exactly like running out, and the priority lane I built for the one thing that is actually urgent.
+summary: Eight agents share one weekly model subscription. The week I didn't pace it, it ran dry on Sunday night and the fallback bill hit $9.59 in a day. The week I did, it ended at 97% with no dry day. Here are the numbers, the gate, and the two outages that looked like running out but weren't.
 image: /writing/living-with-a-weekly-model-limit/og.png
 ---
 
-This is for anyone running AI agents on a subscription instead of per-token API billing. It covers how I pace a shared weekly limit across a team of agents, a false alarm that looked exactly like running dry, and the one priority lane that is allowed to skip the queue.
+**The short version**
 
-Most advice about running AI agents assumes you pay per token, and the only question is how much it costs. My team doesn't work that way. It runs mostly on a subscription with a weekly usage window, shared across every agent I run. That turns the problem from "how much does this cost" into "who gets the good model this week, and when." I wrote about the [architecture of this team](/writing/joji-running-a-team-of-ai-agents/) earlier. This is about the part that architecture alone didn't solve.
+- 8 AI agents share **one** subscription with a weekly usage window. No per-token bill, just a clock.
+- Week of 24 Nov, no pacing: **100% used by Sunday night**, then 3 days of fallback costing **$5.24, $9.59 and $5.37**.
+- Week of 1 Dec, pace gate on: **97% used with 5% of the week left**, **zero** runs on the fallback model from Tuesday to Sunday.
+- Two of my worst "we ran out" moments weren't budget at all. One took **under a minute** to fix, the other burned **$5.34 in one hour**.
 
-## A shared clock, not a shared wallet
+## The numbers
 
-Six-odd agents pull from one weekly allowance. Early on there was no pacing at all: whoever ran first got full capacity, and if two or three agents had a busy morning, the week's budget could be most of the way gone by Tuesday. Everything after that ran on a weaker fallback model until the window reset, including things that genuinely needed the better one.
+|                           | 24 Nov week (no pacing) | 1 Dec week (pace gate)                |
+| ------------------------- | ----------------------- | ------------------------------------- |
+| Used at the end           | 100%, a day early       | 97%                                   |
+| Days the week was empty   | 1 (Sun night to Mon)    | 0                                     |
+| Fallback spend, worst day | $9.59                   | $5.62 (a routing bug, not the budget) |
+| Agent runs that fell back | 11                      | 0 (Tue to Sun)                        |
+| Agent runs per day        | 31 to 89                | 19 to 56                              |
 
-The fix sounds obvious written down and took longer than it should have to see: spread the usage across the week instead of letting the first users spend it. A small pacing script checks how much of the window is used and how much time is left in it, and slows non-urgent work down when it's running ahead of schedule. Nothing clever, just a rate limiter applied to a human problem instead of a server one.
+![Two real weeks: the unpaced week ran dry Sunday night; the paced week ended at 97% with 5% of the week left](/writing/living-with-a-weekly-model-limit/weeks-real.svg)
+_Real data from my agent system's daily log, read at 22:15 every day._
 
-![Design: a straight pace line across the week, a slack band around it, and the window re-checked every 5 hours, with one priority lane marked separately](/writing/living-with-a-weekly-model-limit/pacing-week.svg)
-*Design: the pace line across the week, the slack band it's allowed to drift inside, and the 5-hour check that keeps it honest.*
+Both lines end in about the same place. The difference is **when**: the red week hit 100% with a day still to go, so everything after that ran on a weaker model. The blue week hugged the line and used almost all of it without ever running out.
 
-Two numbers drive the whole gate: how far through the week the clock is, and how far through the budget I am. The gate compares the two on a schedule short enough to catch drift early, instead of waiting for a daily or weekly rollup to notice it.
+## What the gate actually does
 
-## What running ahead of pace actually looks like
+It is one small script and three rules:
 
-The chart below is an illustration, not a read-out of the real system; the shape is real, the numbers are not.
+1. **Compare two numbers every time a task wants to start:** % of the week gone vs % of the limit used.
+2. **Non-urgent work waits** when usage runs ahead of the week plus some slack (slack × 1.5 since 6 Dec). It doesn't fail; it resumes once the clock catches up.
+3. **A 5-hour check** on top: if the short window is over 75% used, new work waits even when the week looks fine.
 
-![Illustration, not real usage data: an example usage curve that runs ahead of the pace line and then holds flat until the schedule catches up](/writing/living-with-a-weekly-model-limit/usage-curve-illustration.svg)
-*Illustration only, not real usage numbers: a usage curve pulls ahead of the pace line midweek and gets held flat until pace and actual line back up.*
+That's it. No forecasting, no model. The blue line's day-1 spike (26% in 15 hours) is the priority lane at work, which is the next section.
 
-That flat segment is the whole point of the gate. Non-urgent work doesn't get refused, it gets paused, and it resumes automatically once the schedule and the actual spend agree again. The agent doing that work sees a slower week, not an error.
+## One priority lane, opened on purpose
 
-## The alarm that wasn't a budget problem
+The pace would be unfair if urgent work couldn't get through. So there is exactly **one** lane that skips it:
 
-One morning every agent started falling back to a weaker model at the same time, which looks exactly like hitting the wall. I assumed that and almost left it to reset itself. It wasn't that. The service that holds the live connection to the model provider was reusing an old authentication token that had quietly gone stale, so every request was being refused outright, and each agent's own retry logic read "refused" as "out of quota" and switched models to keep moving. Restarting that one service fixed it in under a minute, once I found it.
+- Only **I** can open it, for **one** named task. Agents can't mark their own work urgent.
+- It stays open through every later step (review, staging, prod check), not just the first model call.
+- It's expensive: on 1 Dec a deadline task used **26% of the week in its first 15 hours**. That's the trade I chose, and the gate spread the remaining 74% over the next 6 days.
 
-The lesson I actually took from it: a fallback is not proof of anything. It's a symptom with at least two different causes, "you're out of budget" and "something upstream is broken and lying to you about why," and they need opposite responses. One means wait it out. The other means go look at what's actually failing. I now treat every unexplained batch of fallbacks as the second case first, because it's the one that's fixable in a minute instead of a day.
+## Two outages that looked like running out
 
-## A priority lane, used on purpose
+**1. The stale login (fixed in under a minute).** One morning every agent fell back at once, which looked exactly like hitting the limit. It wasn't: the service holding the connection had a stale login token, every request was refused, and each agent read "refused" as "out of quota". One restart fixed it.
 
-Pacing non-urgent work down is only fair if urgent work can still get through. So there's exactly one lane that skips the pace, and it only opens when I say so, explicitly, for one task. An agent can't decide its own work is urgent and bump itself past the queue; it has no priority to raise. That's not a technical limitation, it's deliberate: the moment agents can self-prioritize, the lane stops meaning anything, because everything looks urgent from inside the task that's doing it.
+**2. The switch that turned itself off ($5.34 in one hour, 8 Dec).** My backup subscription is meant to stay on while the main one is spent. A safety rule switched it off whenever the main account's **5-hour** window reset, without checking that its **weekly** window was still at 100%. With both off, my chat agent fell to the cheap model: **74 calls in one hour, about 95k tokens of context each, ~7M tokens, $5.34** against a $5 daily cap. The fix was one condition: don't switch off while the main week is ≥98% used.
 
-The same rule applies past the model call. Something I mark as genuinely urgent stays urgent through every later step, the review, the staging deploy, the production check, not just the first one. A task that skips the queue to get written and then waits a day to be reviewed hasn't actually skipped anything.
+The lesson from both: **a fallback is a symptom, not a diagnosis.** "Out of budget" means wait. "Something upstream is broken" means go look now. I check the second one first, because it's the one I can fix in a minute.
 
-## Fallback is a way to keep moving, not an equal option
+![Fallback model spend per day, 26 Nov to 7 Dec: spikes only on the dry-week days and one misrouting day](/writing/living-with-a-weekly-model-limit/fallback-spend.svg)
+_The cap does its job: even on the worst day the cheap model stops around $5 per pool._
 
-When the window does run dry mid-task, there's a chain of fallback options behind the main model, each weaker and cheaper than the last, each with its own hard cap on what it's allowed to spend per day so a stuck loop can't run up a bill unsupervised.
+## The fallback order
 
-![Design: the fallback order when the weekly window runs dry — main subscription, then a second subscription on the same model, then a cheaper model with its own daily cap, until the week resets](/writing/living-with-a-weekly-model-limit/fallback-order.svg)
-*Design: main subscription first, a second subscription on the same model next, a cheaper capped model last, until the week resets.*
+![The fallback order: main subscription, second subscription, another vendor's coding plan, cheap model capped at $5 a day](/writing/living-with-a-weekly-model-limit/fallback-order.svg)
+_Since 8 Dec there's a third step: another vendor's coding plan with its own weekly window, before the cheap model._
 
-But a weaker model's output is not equivalent output. The rule I added after watching it happen once: nothing merges, ships, or gets sent to me as "done" while it was produced on a fallback. It can draft, investigate, and write a first pass. Finishing anything that matters waits for the model that's actually good at finishing things.
+One rule matters more than the order: **nothing merges, ships or is called "done" while it was made on a fallback.** A weaker model can draft and investigate. Finishing waits for the good one.
 
-I also added a way to see, at a glance, how much of the week's allowance is left and to switch to a second subscription if the first one runs dry, instead of finding out by watching work quietly get worse. Visibility turned out to matter almost as much as the pacing itself: most of the bad weeks weren't caused by using too much, they were caused by not knowing how much was left until it was already gone.
+## If you run agents on a subscription
 
-## What this is really about
-
-None of this is really a token problem. It's the same problem as giving a team of people one shared piece of equipment: someone has to decide the order, someone has to notice when the queue is wrong, and the rule that makes it fair ("you can't promote your own work") is more important than the rule that makes it efficient. Treating a model subscription the same way I'd treat a scarce piece of shared infrastructure, with pacing, a real priority lane, and a lot more visibility than I started with, has been a better mental model than treating it as a bill to minimize.
+- **Pace by the clock, not by the bill.** Compare "% of week gone" with "% used" before every task.
+- **Give yourself one priority lane** and don't let agents open it.
+- **Cap every fallback per day**, in money. A stuck loop on a cheap model is still a bill.
+- **Make "how much is left" visible.** Most bad weeks weren't overspending, they were not knowing until it was gone.
 
 ## FAQ
 
-### What is a "weekly model limit" and why does it matter for a team of AI agents?
-It's a subscription that resets on a weekly usage window instead of billing per token. It matters once more than one agent shares it: without pacing, whoever runs first can spend most of the week's capacity before anyone else gets a turn.
+### What is a weekly model limit?
 
-### How do you decide which agent gets the good model first?
-Nobody decides per-request. A pacing gate compares how far through the week the clock is against how far through the budget I am, and slows non-urgent work down automatically when it's running ahead of that schedule.
+A subscription that gives you a usage window that resets weekly, instead of billing per token. With several agents on it, whoever runs first can spend most of the week before anyone else gets a turn.
 
-### Does the usage chart in this post use real numbers from your system?
-No. It's explicitly labeled an illustration: the shape (usage running ahead of pace, then held flat until it catches up) is real behavior, the axis values are not actual figures from the live system.
+### Are the charts real?
 
-### What happens when the weekly window runs out completely mid-task?
-It falls back through a fixed order: a second subscription on the same model, then a cheaper model with its own hard daily cap. Fallback output can draft and investigate, but nothing ships or is marked done while it was produced on a fallback.
+Yes. Both charts come from my agent system's daily log (one reading per day at 22:15 IST). The fallback-order chart is a diagram of the setup.
 
-### How is the priority lane different from an agent just deciding its own work is urgent?
-An agent has no way to raise its own priority. The lane only opens when I say so, explicitly, for one task, and that task's priority holds through every later step, not just the model call. Letting agents self-prioritize would make the lane meaningless, since every task looks urgent from inside itself.
+### How does the pace gate decide?
+
+Before a task starts it compares % of the week gone with % of the limit used, plus a slack margin. Ahead of pace: non-urgent work waits. A separate 5-hour check holds new work when the short window is over 75%.
+
+### What happens when everything runs out?
+
+It walks down the fallback order: second subscription, another vendor's coding plan, then a cheap model with a hard $5 daily cap. Fallback output can draft but never ships.
+
+### Can an agent skip the queue?
+
+No. Only I can open the priority lane, for one named task, and it then holds through review and deploy.
