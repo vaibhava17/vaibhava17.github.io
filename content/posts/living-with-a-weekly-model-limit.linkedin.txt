@@ -1,15 +1,16 @@
-My AI agent team doesn't pay per token. It shares one weekly usage window, across every agent I run. That turns "how much does this cost" into "who gets the good model this week."
+8 AI agents. 1 shared weekly model subscription. Two real weeks:
 
-Early on there was no pacing: whoever ran first got full capacity, and a busy morning could spend most of the week's budget by Tuesday. Everything after that ran on a weaker fallback until reset.
+Week 1, no pacing: 100% used by Sunday night. 3 days on the fallback model, $9.59 on the worst day.
+Week 2, a pace gate: 97% used with 5% of the week left. Zero agent runs on the fallback from Tuesday to Sunday.
 
-The fix: a small script that paces usage across the week instead of letting the first hour spend it.
+The gate is one small script: before any task starts, compare "% of the week gone" with "% of the limit used". Ahead of pace, non-urgent work waits. It doesn't fail, it resumes when the clock catches up.
 
-Then a real incident: every agent fell back to a weaker model at once, which looks exactly like running out of quota. It wasn't. A service was holding a stale auth token, so every request was refused, and each agent quietly read "refused" as "out of budget." Restarting that one service fixed it in under a minute, once I found it.
+Two of my worst "we ran out" moments weren't the budget at all:
+1. A stale login token made every request fail, and every agent read "refused" as "out of quota". One restart, under a minute.
+2. A safety switch turned my backup subscription off while the main one was still empty. My chat agent fell to the cheap model: 74 calls, ~7M tokens, $5.34 in one hour. The fix was one condition.
 
-The lesson: a fallback is a symptom, not proof of anything. "Out of quota" and "something upstream is broken" need opposite responses, and I now check for the second one first.
+A fallback is a symptom, not a diagnosis. Check "something is broken" before "we're out".
 
-I also added one priority lane that skips the pace, but only on my explicit word, never by an agent's own decision, because the moment agents can self-prioritize, the lane stops meaning anything.
-
-Full write-up:
+Full write-up with the charts:
 
 #AIAgents #LLMOps #MultiAgentSystems #AIEngineering #Reliability
