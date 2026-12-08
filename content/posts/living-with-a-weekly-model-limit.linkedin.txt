@@ -1,16 +1,16 @@
-8 AI agents. 1 shared weekly model subscription. Two real weeks:
+My AI agent team doesn't pay per token. It shares one weekly usage window. That turns "how much does this cost" into "who gets the good model this week, and when."
 
-Week 1, no pacing: 100% used by Sunday night. 3 days on the fallback model, $9.59 on the worst day.
-Week 2, a pace gate: 97% used with 5% of the week left. Zero agent runs on the fallback from Tuesday to Sunday.
+Without pacing, the week ran out a day early, and everything after that ran on a weaker, paid fallback.
+With a simple pace gate, the next week used nearly all of it and never ran out.
 
-The gate is one small script: before any task starts, compare "% of the week gone" with "% of the limit used". Ahead of pace, non-urgent work waits. It doesn't fail, it resumes when the clock catches up.
+The gate is one small script: before any task starts, compare "how much of the week is gone" with "how much of the limit is used". Ahead of pace, non-urgent work waits. It doesn't fail. It resumes when the clock catches up.
 
 Two of my worst "we ran out" moments weren't the budget at all:
 1. A stale login token made every request fail, and every agent read "refused" as "out of quota". One restart, under a minute.
-2. A safety switch turned my backup subscription off while the main one was still empty. My chat agent fell to the cheap model: 74 calls, ~7M tokens, $5.34 in one hour. The fix was one condition.
+2. A safety switch turned my backup subscription off while the main one was still empty. My chat agent quietly burned the fallback's daily cap in about an hour. The fix was one condition.
 
 A fallback is a symptom, not a diagnosis. Check "something is broken" before "we're out".
 
-Full write-up with the charts:
+Full write-up:
 
 #AIAgents #LLMOps #MultiAgentSystems #AIEngineering #Reliability
