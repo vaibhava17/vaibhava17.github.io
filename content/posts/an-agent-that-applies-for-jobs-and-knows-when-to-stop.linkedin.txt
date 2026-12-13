@@ -1,0 +1,15 @@
+I let an agent on my team apply to real jobs for me, on real company sites, under my name. Here's where I drew the line on what it gets to decide alone.
+
+It can submit an application by itself only inside a fence: the posting has to clear a fit bar, a tailored resume has to pass its own check first, and there's a hard cap on how many go out in a day. Miss any of those and it just adds the posting to my list instead of applying, so I see it the same day with full context.
+
+Every fact it types, pay, notice period, degree, work authorisation, comes from one file I filled in once. A question that file doesn't cover never gets guessed. The agent stops and asks me, I answer once, and it never asks that question again.
+
+A CAPTCHA or a one-time code does the same thing: it stops, screenshots the blocker, messages me with options, and holds the session open long enough for my answer to land. No answer in time, it parks that one and moves to the next lead.
+
+The hardest bug wasn't the browser automation. It was telling a real "submitted" apart from an agent that thought it submitted: more than one integration reported success when a verification challenge had actually appeared right after the click. The fix was boring: check the screenshot, check my own mailbox, before trusting any status string.
+
+For any agent that acts in the world instead of just drafting things for you to read, that gap between "it says it did X" and "X happened" is the real engineering problem.
+
+Full write-up:
+
+#AIAgents #JobSearch #Automation #LLMOps #AgentSafety

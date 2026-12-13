@@ -367,6 +367,17 @@ export const otherProjects: Project[] = [
     repoUrl: "https://github.com/vaibhava17/commit-pulse",
     liveUrl: "https://heyvaibhav.dev/writing/from-three-commits-a-week-to-ninety-seven-a-day/",
   },
+  {
+    title: "mandi-scraper",
+    tagline: "Daily India agricultural market price scraper",
+    description:
+      "Scrapes daily mandi vegetable prices, nursery sapling rates and seed prices across India and stores them in MongoDB for trend tracking.",
+    value: "",
+    tech: ["Python", "MongoDB", "Web scraping"],
+    category: "Data engineering / automation",
+    status: "Open source",
+    repoUrl: "https://github.com/vaibhava17/mandi-scraper",
+  },
 ]
 
 export interface Skill {
