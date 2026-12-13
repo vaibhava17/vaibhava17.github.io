@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0,0,880,440" width="880" height="440" role="img" aria-label="A generic narrowing funnel for an automated job search: postings discovered, good fit, resume tailored, applied, replied. Illustrative shape only, not his real counts." font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"><title>A generic narrowing funnel, illustrative shape only</title><rect width="880" height="440" rx="14" fill="#141a26"/><text x="40" y="40" font-size="18" fill="#d7dae0" text-anchor="start" font-weight="bold">Where postings fall out of the funnel</text><text x="40" y="64" font-size="13" fill="#9aa0a8" text-anchor="start" font-weight="normal">A generic shape for how automated search narrows down, not his real counts.</text>
+
+<rect x="100" y="90" width="680" height="54" rx="8" fill="#1b2232" stroke="#5bc0d8" stroke-width="2"/><text x="440" y="123" font-size="13" fill="#d7dae0" text-anchor="middle" font-weight="bold">Postings discovered</text>
+<rect x="150" y="154" width="580" height="54" rx="8" fill="#1b2232" stroke="#5bc0d8" stroke-width="2"/><text x="440" y="187" font-size="13" fill="#d7dae0" text-anchor="middle" font-weight="bold">Clear the fit bar</text>
+<rect x="210" y="218" width="460" height="54" rx="8" fill="#1b2232" stroke="#e0a82e" stroke-width="2"/><text x="440" y="251" font-size="13" fill="#d7dae0" text-anchor="middle" font-weight="bold">Resume tailored and checked</text>
+<rect x="270" y="282" width="340" height="54" rx="8" fill="#1b2232" stroke="#e0a82e" stroke-width="2"/><text x="440" y="315" font-size="13" fill="#d7dae0" text-anchor="middle" font-weight="bold">Applied (under the cap)</text>
+<rect x="330" y="346" width="220" height="54" rx="8" fill="#1b2232" stroke="#e5675e" stroke-width="2"/><text x="440" y="379" font-size="13" fill="#d7dae0" text-anchor="middle" font-weight="bold">Heard back</text>
+
+<text x="440" y="420" font-size="11" fill="#6d7280" text-anchor="middle" font-weight="normal">exact values left out on purpose; shape only</text>
+</svg>
