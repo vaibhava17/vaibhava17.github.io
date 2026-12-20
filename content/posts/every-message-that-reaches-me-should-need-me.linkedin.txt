@@ -1,0 +1,17 @@
+Adding a second AI agent didn't double my notifications. Adding the sixth one did.
+
+I run a small team of AI agents that review code, test on staging, triage mail and hunt for opportunities. For a while, every one of them could message me directly, the same way, at the same volume. The two or three messages a day that actually needed a decision were buried under a dozen that were just "it worked."
+
+The fix wasn't sending fewer messages. A team doing more work will always generate more events, so cutting volume just hides things or delays the same noise. The fix was one question asked of every event before it leaves the agent: does this need me, or does it just inform me.
+
+Now there are exactly two destinations. A running log for anything nothing is paused on, read in batches, on my schedule. And one channel, reserved only for a real decision, built so the ask fits in one line, the options are real, and one is marked as the recommendation.
+
+Two more rules that mattered: never send the same open question twice while the first one is still waiting, and put a time limit on every ask so nothing freezes a queue indefinitely waiting for a reply.
+
+The part I didn't expect: alert hygiene also means making sure real silence means real idleness. A quiet system and a broken one look identical from the outside until you check.
+
+None of this is really about AI agents. It's the same problem any on-call rotation solves: not every event is a page, and the thing that keeps you reading alerts closely is trusting that each one actually needs you.
+
+Full write-up:
+
+#AIAgents #MultiAgentSystems #LLMOps #SoftwareEngineering #Reliability
