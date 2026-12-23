@@ -8,6 +8,14 @@ const ENDPOINTS = [
   { href: "/profile.json", label: "profile.json", type: "application/json" },
 ]
 
+// Same slugs as the human page (slugify in lib/posts.ts, which is server-only)
+const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/['\u2019]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+
 // [text](url) and **bold**, kept visible as Markdown but with clickable links
 const INLINE = /(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*)/g
 
@@ -52,7 +60,10 @@ function Line({ line, frontmatter }: { line: string; frontmatter: boolean }) {
   const h = line.match(/^(#{1,6}) (.*)$/)
   if (h) {
     return (
-      <span className={`font-semibold text-foreground ${h[1].length <= 2 ? "text-base" : ""}`}>
+      <span
+        data-md={slug(h[2])}
+        className={`font-semibold text-foreground ${h[1].length <= 2 ? "text-base" : ""}`}
+      >
         <span className="text-amber">{h[1]} </span>
         {h[2]}
       </span>
@@ -109,10 +120,9 @@ export function MachineView({
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-4 pb-24 pt-24 sm:px-6 md:pt-28">
+    <main id="main" className="wrap pb-24 pt-28 md:pt-32">
       <div className="mb-6 max-w-2xl">
-        <p className="font-mono text-xs text-amber">view=machine</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
           The same page, for agents.
         </h1>
         <p className="mt-3 text-sm text-graphite md:text-base">
@@ -156,7 +166,7 @@ export function MachineView({
               <div key={i} className="flex">
                 <span
                   aria-hidden
-                  className="w-12 shrink-0 select-none pr-4 text-right text-graphite/50 sm:w-14"
+                  className="w-12 shrink-0 select-none pr-4 text-right text-graphite sm:w-14"
                 >
                   {i + 1}
                 </span>

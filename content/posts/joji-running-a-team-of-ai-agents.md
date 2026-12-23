@@ -4,6 +4,7 @@ date: 2026-11-26
 type: case-study
 tags: [AI agents, multi-agent systems, Hermes, LLM ops, agent security, case study]
 summary: I run a small team of AI agents on one 4-core server, built on the open-source Hermes framework. The agents are replaceable. The real engineering is everything around them - task state, memory, permissions, recovery and human attention. Architecture, security model, real numbers and three incidents.
+image: /writing/joji-running-a-team-of-ai-agents/og.png
 ---
 
 Joji started as a personal assistant I could message on WhatsApp. She is now the lead of a small team of AI agents that review code, ship releases, test on staging, triage my inbox and hunt for opportunities. They all run on one Linux server with 4 cores and 7 GB of RAM, on top of [Hermes](https://github.com/NousResearch/hermes-agent), the open-source agent framework from Nous Research.

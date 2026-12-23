@@ -18,7 +18,11 @@ import { SITE_URL } from "@/lib/seo"
 import { getPosts, TYPE_LABEL, type Post } from "@/lib/posts"
 
 const projectLinks = (p: Project) =>
-  [p.liveUrl && `[live](${p.liveUrl})`, p.repoUrl && `[code](${p.repoUrl})`]
+  [
+    p.liveUrl && `[live](${p.liveUrl})`,
+    p.repoUrl && `[code](${p.repoUrl})`,
+    p.caseStudy && `[case study](${SITE_URL}${p.caseStudy})`,
+  ]
     .filter(Boolean)
     .join(" · ")
 
@@ -137,7 +141,8 @@ export function llmsTxt(): string {
     "## Projects",
     "",
     ...flagshipProjects.map(
-      (p) => `- [${p.title}](${p.liveUrl || p.repoUrl || `${SITE_URL}/#work`}): ${p.tagline}`,
+      (p) =>
+        `- [${p.title}](${p.liveUrl || p.repoUrl || (p.caseStudy ? SITE_URL + p.caseStudy : `${SITE_URL}/#work`)}): ${p.tagline}`,
     ),
     "",
     ...(getPosts().length

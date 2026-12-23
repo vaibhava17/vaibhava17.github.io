@@ -1,74 +1,76 @@
-"use client"
-
-import Image from "next/image"
-import { motion, type Variants } from "framer-motion"
-import { profile } from "@/lib/data"
+/* eslint-disable @next/next/no-img-element */
+import { experience, profile } from "@/lib/data"
 import { ResumeButton } from "@/components/resume-button"
 
-const container: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } },
-}
-
-const item: Variants = {
-  hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const } },
-}
+const job = experience[0]
+// Results with a real baseline first; "0% -> 95%" is a reduction, so it has nothing to strike out.
+const results = [...(job.metrics ?? [])].sort(
+  (a, b) => Number(a.from === "0%") - Number(b.from === "0%"),
+)
 
 export function Hero() {
   return (
-    <section className="mx-auto max-w-4xl px-6 pb-20 pt-28 md:pt-36">
-      <motion.div variants={container} initial="hidden" animate="show">
-        <motion.div variants={item} className="mb-8 flex items-center gap-4">
-          <Image
-            src={profile.avatar}
-            alt={profile.name}
-            width={52}
-            height={52}
-            unoptimized
-            className="rounded-full border border-border"
-          />
-          <div>
-            <div className="text-sm font-medium">{profile.name}</div>
-            <div className="mt-0.5 flex items-center gap-2 font-mono text-xs text-graphite">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber" />
-              {profile.role}
-            </div>
-          </div>
-        </motion.div>
+    <section className="wrap pt-28 md:pt-36">
+      <div className="flex items-center gap-4">
+        <img
+          src="/avatar.jpg"
+          alt=""
+          width={56}
+          height={56}
+          className="h-14 w-14 rounded-full border border-border"
+        />
+        <div>
+          <div className="font-medium">{profile.name}</div>
+          <div className="text-graphite">{profile.role}</div>
+        </div>
+      </div>
 
-        <motion.h1
-          variants={item}
-          className="max-w-2xl text-3xl font-semibold leading-[1.15] tracking-tight sm:text-4xl md:text-5xl"
+      <h1 className="mt-8 max-w-[20ch] text-[clamp(2.25rem,6vw,4.25rem)] font-semibold leading-[1.05] tracking-[-0.03em]">
+        I ship autonomous AI agents, production SaaS and developer tools.
+      </h1>
+
+      <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <a
+          href="#work"
+          className="rounded bg-foreground px-5 py-3 font-medium text-background transition-opacity hover:opacity-85"
         >
-          {profile.headline}
-        </motion.h1>
+          See the work
+        </a>
+        <ResumeButton className="link py-3">Download resume</ResumeButton>
+        <a href="#contact" className="link py-3">
+          Get in touch
+        </a>
+      </div>
 
-        <motion.p variants={item} className="mt-6 max-w-xl text-base text-graphite md:text-lg">
-          {profile.tagline}
-        </motion.p>
-
-        <motion.div variants={item} className="mt-8 flex flex-wrap gap-2">
-          {profile.stack.map((tech) => (
-            <span
-              key={tech}
-              className="rounded border border-border px-2.5 py-1 font-mono text-xs text-graphite"
+      <div className="mt-16 border-t border-border md:mt-20">
+        <dl>
+          {results.map((m, i) => (
+            <div
+              key={m.label}
+              style={{ "--d": `${0.25 + i * 0.18}s` } as React.CSSProperties}
+              className="flex flex-col gap-1 border-b border-border py-4 sm:flex-row-reverse sm:items-baseline sm:justify-end sm:gap-8"
             >
-              {tech}
-            </span>
+              <dt className="text-graphite sm:text-lg">{m.label}</dt>
+              <dd className="flex gap-[0.6em] font-mono text-[clamp(2rem,5vw,3.25rem)] font-medium leading-none tracking-tight sm:w-[7.2em] sm:shrink-0">
+                {m.from !== "0%" && (
+                  <span className="strike">
+                    <span className="sr-only">from </span>
+                    {m.from}
+                  </span>
+                )}
+                <span className="land text-diff-add">
+                  {m.from !== "0%" && <span className="sr-only">to </span>}
+                  {m.to}
+                </span>
+              </dd>
+            </div>
           ))}
-        </motion.div>
-
-        <motion.div variants={item} className="mt-10 flex flex-wrap items-center gap-6 text-sm">
-          <a href="#work" className="border-b border-foreground pb-0.5 font-medium">
-            See the work
-          </a>
-          <ResumeButton className="text-graphite hover:text-foreground">Resume</ResumeButton>
-          <a href="#contact" className="text-graphite hover:text-foreground">
-            Get in touch
-          </a>
-        </motion.div>
-      </motion.div>
+        </dl>
+        <p className="mt-4 text-graphite">
+          At {job.company}, on a system handling 8,000-10,000 model calls a week with under 1%
+          failing.
+        </p>
+      </div>
     </section>
   )
 }

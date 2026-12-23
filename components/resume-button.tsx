@@ -1,9 +1,4 @@
-"use client"
-
-import { useState } from "react"
-
-const FILENAME = "Vaibhav-Agarwal-Resume.pdf"
-
+/** The resume PDF, generated from lib/data.ts at build time. A plain link, so it works without JS. */
 export function ResumeButton({
   className,
   children,
@@ -13,32 +8,14 @@ export function ResumeButton({
   children: React.ReactNode
   onClick?: () => void
 }) {
-  const [busy, setBusy] = useState(false)
-
-  async function handleClick() {
-    if (busy) return
-    onClick?.()
-    setBusy(true)
-    try {
-      const { buildResumePdf } = await import("@/lib/resume-pdf")
-      const bytes = await buildResumePdf()
-      const blob = new Blob([new Uint8Array(bytes)], { type: "application/pdf" })
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement("a")
-      link.href = url
-      link.download = FILENAME
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      URL.revokeObjectURL(url)
-    } finally {
-      setBusy(false)
-    }
-  }
-
   return (
-    <button type="button" onClick={handleClick} disabled={busy} className={className}>
-      {busy ? "Preparing…" : children}
-    </button>
+    <a
+      href="/Vaibhav-Agarwal-Resume.pdf"
+      download="Vaibhav-Agarwal-Resume.pdf"
+      onClick={onClick}
+      className={className}
+    >
+      {children}
+    </a>
   )
 }
