@@ -4,6 +4,7 @@ date: 2026-11-26
 type: blog
 tags: [llms.txt, SEO, Next.js, AI agents, portfolio]
 summary: My portfolio now has a Human / Machine switch. Same facts, two renderings: a page for people and plain Markdown for the agents that increasingly read it first.
+image: /writing/one-site-two-readers/og.png
 ---
 
 A recruiter used to read my site. Now, more often than not, an agent reads it first and summarises it for them. A search crawler, a chat assistant asked "who is this person", a hiring tool scoring profiles. They all get the same thing a person gets: a React page full of animation, nav, and layout they have to strip away before they reach a single fact.

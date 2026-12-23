@@ -5,8 +5,10 @@ import { profile } from "@/lib/data"
 // Static at build time: /rss.xml, an RSS 2.0 feed of every post in content/posts.
 export const dynamic = "force-static"
 
-const esc = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+
+// Feed readers show the post away from the site, so its own links and images need the full address
+const absolute = (html: string) => html.replace(/(href|src)="\//g, `$1="${SITE_URL}/`)
 
 export function GET() {
   const posts = getPosts()
@@ -21,6 +23,7 @@ export function GET() {
         `    <guid isPermaLink="true">${url}</guid>`,
         `    <pubDate>${pubDate}</pubDate>`,
         `    <description>${esc(p.summary)}</description>`,
+        `    <content:encoded>${esc(absolute(p.html))}</content:encoded>`,
         "  </item>",
       ].join("\n")
     })
@@ -30,7 +33,8 @@ export function GET() {
   ).toUTCString()
   const xml =
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
-    `<rss version="2.0"><channel>\n` +
+    `<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>\n` +
+    `  <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml"/>\n` +
     `  <title>${esc(profile.name)}: Writing</title>\n` +
     `  <link>${SITE_URL}/writing/</link>\n` +
     `  <description>${esc(`Blog posts and case studies by ${profile.name}.`)}</description>\n` +

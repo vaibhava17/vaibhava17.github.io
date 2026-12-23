@@ -1,81 +1,114 @@
-import { flagshipProjects, otherProjects } from "@/lib/data"
+/* eslint-disable @next/next/no-img-element */
+import { flagshipProjects, otherProjects, type Project } from "@/lib/data"
+import { slugify } from "@/lib/posts"
+import { FIGURES } from "@/components/figures"
+
+function Links({ project }: { project: Project }) {
+  const links = [
+    project.liveUrl && {
+      href: project.liveUrl,
+      label: project.liveUrl.includes("marketplace") ? "Install" : "Visit",
+    },
+    project.repoUrl && { href: project.repoUrl, label: "Code" },
+    project.caseStudy && { href: project.caseStudy, label: "Read how it was built" },
+  ].filter((l) => !!l)
+  if (!links.length) return null
+  return (
+    <div className="flex flex-wrap gap-x-5 gap-y-1">
+      {links.map((l) => (
+        <a
+          key={l.href}
+          href={l.href}
+          {...(l.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
+          className="link py-1"
+        >
+          {l.label}
+          <span className="sr-only">: {project.title}</span>
+        </a>
+      ))}
+    </div>
+  )
+}
+
+// The ones with a write-up first
+const more = [...otherProjects].sort((a, b) => Number(!!b.caseStudy) - Number(!!a.caseStudy))
+const SHOWN = 6
+
+function ProjectGrid({ projects }: { projects: Project[] }) {
+  return (
+    <div className="mt-8 grid gap-x-16 gap-y-10 md:grid-cols-2">
+      {projects.map((project) => (
+        <div key={project.title} className="flex gap-5">
+          <div className="min-w-0 flex-1">
+            <h4 className="font-medium">{project.title}</h4>
+            <p className="mt-1 text-graphite">{project.tagline}.</p>
+            <p className="mt-1 text-sm text-graphite">{project.tech.slice(0, 4).join(", ")}</p>
+            <div className="mt-2 text-sm">
+              <Links project={project} />
+            </div>
+          </div>
+          {project.title === "Terra Toy" && (
+            <img
+              src="/work/terra-toy.webp"
+              alt="The Terra Toy globe with red landmark pins across Europe, Africa and the Middle East"
+              width={640}
+              height={624}
+              loading="lazy"
+              className="h-28 w-28 shrink-0 rounded-lg object-cover sm:h-32 sm:w-32"
+            />
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
 
 export function Work() {
   return (
-    <section id="work" className="border-t border-border">
-      <div className="mx-auto max-w-4xl px-6 py-16">
-        <h2 className="text-lg font-semibold">Selected work</h2>
+    <section id="work" data-md="flagship-projects" className="wrap pt-28 md:pt-40">
+      <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Selected work</h2>
 
-        <div className="mt-8 divide-y divide-border border-t border-border">
-          {flagshipProjects.map((project) => (
-            <div key={project.title} className="grid gap-4 py-8 md:grid-cols-[13rem_1fr]">
-              <div>
-                <div className="font-mono text-xs text-graphite">{project.category}</div>
-                <div className="mt-2 font-mono text-xs text-amber">{project.status}</div>
-                <div className="mt-4 flex flex-col gap-1 text-sm">
-                  {project.liveUrl && (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-                    >
-                      Visit
-                    </a>
-                  )}
-                  {project.repoUrl && (
-                    <a
-                      href={project.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-                    >
-                      Repository
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-base font-semibold">{project.title}</h3>
-                <p className="mt-1 text-sm text-graphite">{project.tagline}</p>
-                <p className="mt-4 max-w-xl text-sm leading-relaxed text-foreground/90">
-                  {project.description}
-                </p>
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-graphite">
-                  {project.value}
-                </p>
-
-                <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-graphite">
-                  {project.tech.map((tech) => (
-                    <span key={tech}>{tech}</span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <h3 className="mt-16 text-sm font-medium text-graphite">More projects</h3>
-        <div className="mt-4 divide-y divide-border border-t border-border">
-          {otherProjects.map((project) => (
-            <a
+      <div className="mt-10">
+        {flagshipProjects.map((project) => {
+          const Fig = FIGURES[project.title]
+          return (
+            <article
               key={project.title}
-              href={project.liveUrl ?? project.repoUrl ?? "#"}
-              target={project.liveUrl || project.repoUrl ? "_blank" : undefined}
-              rel="noopener noreferrer"
-              className="group flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+              data-md={slugify(project.title)}
+              className="grid gap-8 border-t border-border py-12 md:py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16"
             >
-              <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-4">
-                <span className="text-sm font-medium group-hover:text-amber">{project.title}</span>
-                <span className="text-sm text-graphite">{project.tagline}</span>
+              <div>
+                <h3 className="text-2xl font-semibold tracking-tight">{project.title}</h3>
+                <p className="mt-2 text-lg leading-snug text-graphite">{project.tagline}</p>
+                <p className="mt-6 leading-relaxed">{project.description}</p>
+                <p className="mt-4 leading-relaxed">{project.value}</p>
+                <div className="mt-6">
+                  <Links project={project} />
+                </div>
+                <p className="mt-6 text-sm leading-relaxed text-graphite">
+                  {project.status}. {project.tech.join(", ")}.
+                </p>
               </div>
-              <span className="font-mono text-xs text-graphite">
-                {project.tech.slice(0, 3).join(", ")}
-              </span>
-            </a>
-          ))}
-        </div>
+              {Fig && (
+                <div className="min-w-0 lg:pt-1">
+                  <Fig />
+                </div>
+              )}
+            </article>
+          )
+        })}
+      </div>
+
+      <div data-md="other-projects" className="border-t border-border pt-12 md:pt-16">
+        <h3 className="text-2xl font-semibold tracking-tight">More projects</h3>
+        <ProjectGrid projects={more.slice(0, SHOWN)} />
+        <details className="group mt-10">
+          <summary className="link inline-block cursor-pointer list-none py-1 [&::-webkit-details-marker]:hidden">
+            <span className="group-open:hidden">{more.length - SHOWN} more projects</span>
+            <span className="hidden group-open:inline">Show fewer</span>
+          </summary>
+          <ProjectGrid projects={more.slice(SHOWN)} />
+        </details>
       </div>
     </section>
   )

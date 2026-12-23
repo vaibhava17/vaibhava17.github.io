@@ -1,48 +1,41 @@
 import { profile, links } from "@/lib/data"
 import { ResumeButton } from "@/components/resume-button"
 
-const rows = [
-  { label: "Email", value: profile.email, href: `mailto:${profile.email}` },
-  { label: "LinkedIn", value: "linkedin.com/in/vaibhava17", href: links.linkedin },
-  { label: "GitHub", value: "github.com/vaibhava17", href: links.github },
-  { label: "Hortiprise", value: "hortiprise.com", href: links.hortiprise },
-  { label: "DiffCommit AI", value: "VS Marketplace", href: links.diffcommit },
+const elsewhere = [
+  { label: "LinkedIn", href: links.linkedin },
+  { label: "GitHub", href: links.github },
+  { label: "Hortiprise", href: links.hortiprise },
+  { label: "DiffCommit AI", href: links.diffcommit },
 ]
 
 export function Contact() {
   return (
-    <section id="contact" className="border-t border-border">
-      <div className="mx-auto max-w-4xl px-6 py-16">
-        <h2 className="text-lg font-semibold">Get in touch</h2>
-        <p className="mt-3 max-w-md text-sm text-graphite">
-          {profile.openTo}. {profile.location}.
+    <section id="contact" className="mt-28 border-t border-border md:mt-36">
+      <div className="wrap py-20 md:py-28">
+        <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Get in touch</h2>
+        <p className="mt-4 max-w-[48ch] text-lg text-graphite">
+          Open to {profile.openTo.replace(/^Senior/, "senior")}. Based in {profile.location}.
         </p>
-
-        <div className="mt-8 divide-y divide-border border-t border-border">
-          {rows.map((row) => (
+        <a
+          href={`mailto:${profile.email}`}
+          className="link mt-10 inline-block break-all text-[clamp(1.25rem,4.2vw,2.75rem)] font-medium tracking-tight"
+        >
+          {profile.email}
+        </a>
+        <div className="mt-10 flex flex-wrap gap-x-7 gap-y-2">
+          {elsewhere.map((l) => (
             <a
-              key={row.label}
-              href={row.href}
-              target={row.href.startsWith("http") ? "_blank" : undefined}
-              rel={row.href.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="group flex items-center justify-between py-3.5 text-sm"
+              key={l.label}
+              href={l.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link py-1"
             >
-              <span className="text-graphite">{row.label}</span>
-              <span className="group-hover:text-amber">{row.value}</span>
+              {l.label}
             </a>
           ))}
-          <ResumeButton className="group flex w-full items-center justify-between py-3.5 text-left text-sm">
-            <span className="text-graphite">Resume</span>
-            <span className="group-hover:text-amber">Download PDF</span>
-          </ResumeButton>
+          <ResumeButton className="link py-1">Resume (PDF)</ResumeButton>
         </div>
-      </div>
-
-      <div className="mx-auto flex max-w-4xl flex-col items-start justify-between gap-2 px-6 pb-10 text-xs text-graphite sm:flex-row sm:items-center">
-        <span>
-          © {new Date().getFullYear()} {profile.name}
-        </span>
-        <span className="font-mono">Statically exported, deployed via GitHub Actions</span>
       </div>
     </section>
   )

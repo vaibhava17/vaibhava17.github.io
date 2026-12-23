@@ -5,6 +5,7 @@ type: blog
 tags:
   [AI agents, git, developer productivity, code review, multi-agent systems, engineering metrics]
 summary: For most of 2026 I averaged about three commits a week. Since October my repositories see hundreds a week, peaking at 97 in one day. Most of them are not mine. Here is the real data, how one agent change travels from issue to production, and what that volume taught me about review, attribution and measuring the right thing.
+image: /writing/from-three-commits-a-week-to-ninety-seven-a-day/og.png
 ---
 
 This is a follow-up to [Joji: an operating system for a team of AI agents](/writing/joji-running-a-team-of-ai-agents/). That post was about the architecture. This one is about what it did to my git history, because the change is easier to see in commits than in any diagram.

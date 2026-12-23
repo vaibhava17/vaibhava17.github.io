@@ -25,24 +25,38 @@ export function Nav() {
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
     onScroll()
-    window.addEventListener("scroll", onScroll)
+    window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [open])
+
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors ${
-        scrolled
-          ? "border-b border-border bg-background/85 backdrop-blur-md"
+      className={`site-header fixed inset-x-0 top-0 z-50 transition-colors ${
+        scrolled || open
+          ? "border-b border-border bg-background/90 backdrop-blur-md"
           : "border-b border-transparent"
       }`}
     >
-      <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
-        <a href="/" className="font-mono text-sm">
-          vaibhava17
+      <a
+        href="#main"
+        className="sr-only left-4 top-3 z-10 rounded bg-foreground px-4 py-2 text-background focus:not-sr-only focus:absolute"
+      >
+        Skip to content
+      </a>
+      <div className="wrap flex items-center justify-between gap-3 py-3.5">
+        <a href="/" className="whitespace-nowrap font-semibold">
+          <span className="sm:hidden">Vaibhav</span>
+          <span className="hidden sm:inline">Vaibhav Agarwal</span>
         </a>
 
-        <nav className={`hidden items-center gap-6 ${human ? "md:flex" : ""}`}>
+        <nav aria-label="Main" className={`hidden items-center gap-6 ${human ? "lg:flex" : ""}`}>
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
@@ -63,8 +77,10 @@ export function Nav() {
           {human && (
             <button
               onClick={() => setOpen((v) => !v)}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-border md:hidden"
-              aria-label="Toggle menu"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border lg:hidden"
+              aria-label="Menu"
+              aria-expanded={open}
+              aria-controls="menu"
             >
               {open ? <X size={16} /> : <Menu size={16} />}
             </button>
@@ -73,22 +89,19 @@ export function Nav() {
       </div>
 
       {open && human && (
-        <div className="border-t border-border bg-background px-6 py-4 md:hidden">
-          <div className="flex flex-col gap-4">
+        <div id="menu" className="border-t border-border bg-background lg:hidden">
+          <div className="wrap flex flex-col py-3">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="text-sm text-graphite hover:text-foreground"
+                className="py-2.5 text-lg"
               >
                 {link.label}
               </a>
             ))}
-            <ResumeButton
-              className="text-left text-sm text-graphite hover:text-foreground"
-              onClick={() => setOpen(false)}
-            >
+            <ResumeButton className="py-2.5 text-lg" onClick={() => setOpen(false)}>
               Resume
             </ResumeButton>
           </div>

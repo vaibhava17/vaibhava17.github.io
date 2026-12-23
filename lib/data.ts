@@ -161,6 +161,7 @@ export interface Project {
   status: string
   repoUrl?: string
   liveUrl?: string
+  caseStudy?: string // site-relative path of the post that explains it
 }
 
 export const flagshipProjects: Project[] = [
@@ -184,6 +185,18 @@ export const flagshipProjects: Project[] = [
     ],
     category: "Autonomous AI Agents / Production TechOps",
     status: "Production, active",
+  },
+  {
+    title: "Joji",
+    tagline: "An operating system for a team of AI agents on one server",
+    description:
+      "A lead agent I message in plain English delegates to engineers, a reviewer, QA, ops and research agents, all on one 4-core server built on the open-source Hermes framework. Deterministic drivers with no LLM in them move every pull request through review, fix, staging, QA and ship; the agents only work inside a step.",
+    value:
+      "In one 14-day window, 200 of the 223 pull requests that entered the release pipeline shipped, 143 of the 223 with zero fix rounds.",
+    tech: ["Hermes", "Python", "SQLite FTS5", "Local vector index", "Claude", "Linux"],
+    category: "Multi-agent systems / Personal infrastructure",
+    status: "In daily use",
+    caseStudy: "/writing/joji-running-a-team-of-ai-agents/",
   },
   {
     title: "Hortiprise",
@@ -354,6 +367,7 @@ export const otherProjects: Project[] = [
     status: "Live, deployed",
     repoUrl: "https://github.com/vaibhava17/terra-toy",
     liveUrl: "https://terra-toy.heyvaibhav.dev/",
+    caseStudy: "/writing/terra-toy-the-globe-that-tries-not-to-pick-a-side/",
   },
   {
     title: "commit-pulse",
@@ -365,7 +379,7 @@ export const otherProjects: Project[] = [
     category: "Developer tooling / open source",
     status: "Open source, v0.1.0 released",
     repoUrl: "https://github.com/vaibhava17/commit-pulse",
-    liveUrl: "https://heyvaibhav.dev/writing/from-three-commits-a-week-to-ninety-seven-a-day/",
+    caseStudy: "/writing/from-three-commits-a-week-to-ninety-seven-a-day/",
   },
   {
     title: "mandi-scraper",

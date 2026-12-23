@@ -3,6 +3,7 @@ import { autoTable } from "jspdf-autotable"
 import {
   profile,
   experience,
+  flagshipProjects,
   skillCategories,
   education,
   certifications,
@@ -24,7 +25,7 @@ const DIFF_ADD: [number, number, number] = [63, 143, 95]
 const DIFF_REMOVE: [number, number, number] = [166, 75, 65]
 const RULE: [number, number, number] = [222, 223, 217]
 
-/** Builds the resume PDF from lib/data.ts. Runs in Node or the browser (jsPDF + autotable). */
+/** Builds the resume PDF from lib/data.ts, at build time (app/Vaibhav-Agarwal-Resume.pdf/route.ts). */
 export async function buildResumePdf(): Promise<Uint8Array> {
   const doc = new jsPDF({ unit: "pt", format: "letter" })
   let y = MARGIN
@@ -96,7 +97,14 @@ export async function buildResumePdf(): Promise<Uint8Array> {
 
     doc.setFont("helvetica", "bold")
     doc.setTextColor(...DIFF_REMOVE)
+    // "0% -> 95%" is a reduction with no baseline to strike out: print the result alone
     const fromLabel = metric.from
+    if (fromLabel === "0%") {
+      doc.setTextColor(...DIFF_ADD)
+      doc.text(metric.to, x, y + size * 0.8)
+      y += 13
+      return
+    }
     doc.text(fromLabel, x, y + size * 0.8)
     const fromWidth = doc.getTextWidth(fromLabel)
     doc.setDrawColor(...DIFF_REMOVE)
@@ -172,6 +180,24 @@ export async function buildResumePdf(): Promise<Uint8Array> {
     if (i < experience.length - 1) spacer(10)
   })
 
+  // ---- Projects ----
+  sectionHeading("Selected projects", 60)
+  for (const p of flagshipProjects) {
+    checkPage(46)
+    doc.setFont("helvetica", "bold")
+    doc.setFontSize(10)
+    doc.setTextColor(...INK)
+    doc.text(p.title, MARGIN, y + 8)
+    const w = doc.getTextWidth(`${p.title}   `)
+    doc.setFont("helvetica", "normal")
+    doc.setFontSize(9)
+    doc.setTextColor(...GRAPHITE)
+    doc.text(p.tagline, MARGIN + w, y + 8)
+    y += 14
+    paragraph(p.value, { size: 9, color: INK, gap: 12 })
+    spacer(6)
+  }
+
   // ---- Skills (table) ----
   sectionHeading("Skills", 80)
   autoTable(doc, {
@@ -181,7 +207,7 @@ export async function buildResumePdf(): Promise<Uint8Array> {
     head: [["Category", "Skills"]],
     body: skillCategories.map((c) => [c.name, c.skills.map((s) => s.name).join(", ")]),
     headStyles: { fillColor: INK, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 8.5 },
-    bodyStyles: { textColor: INK, fontSize: 8, cellPadding: 6, lineColor: RULE, lineWidth: 0.5 },
+    bodyStyles: { textColor: INK, fontSize: 8, cellPadding: 4, lineColor: RULE, lineWidth: 0.5 },
     alternateRowStyles: { fillColor: [246, 247, 244] },
     columnStyles: {
       0: { cellWidth: 140, fontStyle: "bold", textColor: INK },
@@ -189,7 +215,7 @@ export async function buildResumePdf(): Promise<Uint8Array> {
     },
   })
   // @ts-expect-error - lastAutoTable is attached at runtime by jspdf-autotable
-  y = doc.lastAutoTable.finalY + 18
+  y = doc.lastAutoTable.finalY + 8
 
   // ---- Education (table) ----
   sectionHeading("Education")
@@ -200,12 +226,12 @@ export async function buildResumePdf(): Promise<Uint8Array> {
     head: [["School", "Degree", "Period", "Grade"]],
     body: education.map((e) => [e.school, `${e.degree}, ${e.area}`, e.period, e.grade]),
     headStyles: { fillColor: INK, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 8.5 },
-    bodyStyles: { textColor: INK, fontSize: 8, cellPadding: 6, lineColor: RULE, lineWidth: 0.5 },
+    bodyStyles: { textColor: INK, fontSize: 8, cellPadding: 4, lineColor: RULE, lineWidth: 0.5 },
     alternateRowStyles: { fillColor: [246, 247, 244] },
     columnStyles: { 2: { cellWidth: 90 }, 3: { cellWidth: 70 } },
   })
   // @ts-expect-error - lastAutoTable is attached at runtime by jspdf-autotable
-  y = doc.lastAutoTable.finalY + 18
+  y = doc.lastAutoTable.finalY + 8
 
   // ---- Certifications (table) ----
   sectionHeading("Certifications")
@@ -216,7 +242,7 @@ export async function buildResumePdf(): Promise<Uint8Array> {
     head: [["Title", "Issuer", "Year"]],
     body: certifications.map((c) => [c.title, c.issuer, c.year]),
     headStyles: { fillColor: INK, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 8.5 },
-    bodyStyles: { textColor: INK, fontSize: 8, cellPadding: 6, lineColor: RULE, lineWidth: 0.5 },
+    bodyStyles: { textColor: INK, fontSize: 8, cellPadding: 4, lineColor: RULE, lineWidth: 0.5 },
     alternateRowStyles: { fillColor: [246, 247, 244] },
     columnStyles: { 2: { cellWidth: 70 } },
   })
@@ -233,7 +259,7 @@ export async function buildResumePdf(): Promise<Uint8Array> {
     doc.setFont("helvetica", "normal")
     doc.setFontSize(7.5)
     doc.setTextColor(...GRAPHITE)
-    doc.text("vaibhava17.github.io", MARGIN, PAGE_HEIGHT - 17)
+    doc.text("heyvaibhav.dev", MARGIN, PAGE_HEIGHT - 17)
     doc.text(`${p} / ${pageCount}`, PAGE_WIDTH - MARGIN, PAGE_HEIGHT - 17, { align: "right" })
   }
 

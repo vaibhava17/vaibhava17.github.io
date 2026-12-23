@@ -1,9 +1,12 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Nav } from "@/components/sections/nav"
+import { Footer } from "@/components/sections/footer"
 import { ViewProvider } from "@/components/view/view-context"
 import { ViewShell } from "@/components/view/view-shell"
+import { PostList } from "@/components/writing/post-list"
 import { ShareBar } from "@/components/writing/share-bar"
+import { Toc } from "@/components/writing/toc"
 import { formatDate, getPost, getPosts, TYPE_LABEL } from "@/lib/posts"
 import { postMarkdown } from "@/lib/markdown"
 import { SITE_URL } from "@/lib/seo"
@@ -49,6 +52,10 @@ export default function PostPage({ params }: { params: { slug: string } }) {
   const post = getPost(params.slug)
   if (!post) notFound()
   const url = `${SITE_URL}/writing/${post.slug}/`
+  // the two posts after this one in time order, wrapping round to the newest
+  const all = getPosts()
+  const at = all.findIndex((p) => p.slug === post.slug)
+  const next = [...all.slice(at + 1), ...all.slice(0, at)].slice(0, 2)
   const linkedin = post.linkedin || `${post.title}\n\n${post.summary}`
   const ld = {
     "@context": "https://schema.org",
@@ -94,7 +101,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       <div className="min-h-screen bg-background text-foreground">
         <Nav />
         <ViewShell markdown={postMarkdown(post)} source={`/writing/${post.slug}/index.md`}>
-          <main className="mx-auto max-w-3xl px-6 pb-24 pt-28 md:pt-36">
+          <main id="main" className="wrap pb-24 pt-28 md:pt-36">
             <script
               type="application/ld+json"
               dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }}
@@ -111,44 +118,52 @@ export default function PostPage({ params }: { params: { slug: string } }) {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, "\\u003c") }}
               />
             )}
-            <a href="/writing/" className="font-mono text-xs text-graphite hover:text-foreground">
-              ← writing
+            <a href="/writing/" className="link py-1 text-graphite hover:text-foreground">
+              All writing
             </a>
-            <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-graphite">
-              <span className="text-amber">{TYPE_LABEL[post.type]}</span>
-              <span>·</span>
-              <time dateTime={post.date}>{formatDate(post.date)}</time>
-              <span>·</span>
-              <span>{post.readingMinutes} min read</span>
-            </div>
-            <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight md:text-4xl">
+            <h1 className="mt-8 max-w-[24ch] text-[clamp(2rem,5vw,3.5rem)] font-semibold leading-[1.08] tracking-[-0.025em]">
               {post.title}
             </h1>
-            <p className="mt-4 text-lg text-graphite">{post.summary}</p>
+            <p className="mt-6 max-w-[62ch] text-lg leading-relaxed text-graphite">
+              {post.summary}
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-b border-border pb-8 text-graphite">
+              <p>
+                {TYPE_LABEL[post.type]}, <time dateTime={post.date}>{formatDate(post.date)}</time>
+                {post.updated && (
+                  <>
+                    {" "}
+                    (updated <time dateTime={post.updated}>{formatDate(post.updated)}</time>)
+                  </>
+                )}
+                , {post.readingMinutes} min read
+              </p>
+              <ShareBar url={url} linkedin={linkedin} />
+            </div>
+            <div className="mt-12 grid gap-16 lg:grid-cols-[minmax(0,44rem)_minmax(0,1fr)]">
+              <article
+                className="post-body min-w-0"
+                dangerouslySetInnerHTML={{ __html: post.html }}
+              />
+              <aside className="hidden lg:block">
+                {post.toc.length > 2 && <Toc items={post.toc} />}
+              </aside>
+            </div>
+            {post.tags.length > 0 && (
+              <p className="mt-12 text-sm text-graphite">Filed under {post.tags.join(", ")}.</p>
+            )}
             <div className="mt-6">
               <ShareBar url={url} linkedin={linkedin} />
             </div>
-            <article
-              className="post-body mt-10 border-t border-border pt-10"
-              dangerouslySetInnerHTML={{ __html: post.html }}
-            />
-            {post.tags.length > 0 && (
-              <div className="mt-12 flex flex-wrap gap-2">
-                {post.tags.map((t) => (
-                  <span
-                    key={t}
-                    className="rounded border border-border px-2 py-1 font-mono text-xs text-graphite"
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
+            {next.length > 0 && (
+              <section className="mt-24">
+                <h2 className="mb-8 text-2xl font-semibold tracking-tight">Read next</h2>
+                <PostList posts={next} />
+              </section>
             )}
-            <div className="mt-8 border-t border-border pt-8">
-              <ShareBar url={url} linkedin={linkedin} />
-            </div>
           </main>
         </ViewShell>
+        <Footer />
       </div>
     </ViewProvider>
   )

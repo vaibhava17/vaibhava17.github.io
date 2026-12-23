@@ -15,10 +15,12 @@ module.exports = {
       colors: {
         ink: "#10141F",
         paper: "#EDEFEA",
-        graphite: "#5B6169",
-        amber: "#E8A33D",
-        "diff-add": "#3F8F5F",
-        "diff-remove": "#A64B41",
+        signal: "#E8A33D", // amber as a fill; for amber text use `amber`, which darkens on paper
+        // text colours, tuned per theme to pass WCAG AA (see app/globals.css)
+        graphite: "rgb(var(--graphite) / <alpha-value>)",
+        amber: "rgb(var(--amber) / <alpha-value>)",
+        "diff-add": "rgb(var(--diff-add) / <alpha-value>)",
+        "diff-remove": "rgb(var(--diff-remove) / <alpha-value>)",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

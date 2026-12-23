@@ -5,6 +5,7 @@ import { Work } from "@/components/sections/work"
 import { Skills } from "@/components/sections/skills"
 import { Credentials } from "@/components/sections/credentials"
 import { Contact } from "@/components/sections/contact"
+import { Footer } from "@/components/sections/footer"
 import { Writing } from "@/components/sections/writing"
 import { ViewProvider } from "@/components/view/view-context"
 import { ViewShell } from "@/components/view/view-shell"
@@ -16,16 +17,17 @@ export default function Portfolio() {
       <div className="min-h-screen bg-background text-foreground">
         <Nav />
         <ViewShell markdown={profileMarkdown()}>
-          <main>
+          <main id="main">
             <Hero />
-            <Experience />
             <Work />
+            <Experience />
             <Writing />
             <Skills />
             <Credentials />
             <Contact />
           </main>
         </ViewShell>
+        <Footer />
       </div>
     </ViewProvider>
   )

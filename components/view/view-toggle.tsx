@@ -11,7 +11,7 @@ export function ViewToggle({ className = "" }: { className?: string }) {
   const { view, setView } = useView()
   return (
     <div
-      role="radiogroup"
+      role="group"
       aria-label="View this page as"
       className={`flex items-center rounded-full border border-border p-0.5 font-mono text-xs ${className}`}
     >
@@ -21,13 +21,12 @@ export function ViewToggle({ className = "" }: { className?: string }) {
           <button
             key={o.value}
             type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={() => setView(o.value)}
+            aria-pressed={active}
+            onClick={() => !active && setView(o.value)}
             className={`rounded-full px-2.5 py-1.5 transition-colors sm:px-3 ${
               active
                 ? o.value === "machine"
-                  ? "bg-amber text-ink"
+                  ? "bg-signal text-ink"
                   : "bg-foreground text-background"
                 : "text-graphite hover:text-foreground"
             }`}

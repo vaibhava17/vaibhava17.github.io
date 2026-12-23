@@ -19,7 +19,7 @@ export function ShareBar({ url, linkedin }: { url: string; linkedin: string }) {
   }
 
   const btn =
-    "flex items-center gap-1.5 rounded border border-border px-2.5 py-1.5 font-mono text-xs text-graphite transition-colors hover:border-foreground/30 hover:text-foreground"
+    "flex items-center gap-1.5 rounded border border-border px-2.5 py-1.5 text-sm text-graphite transition-colors hover:border-foreground/30 hover:text-foreground"
 
   return (
     <div className="flex flex-wrap items-center gap-2">

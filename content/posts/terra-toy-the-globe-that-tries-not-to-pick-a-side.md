@@ -4,6 +4,7 @@ date: 2026-11-29
 type: case-study
 tags: [three.js, web development, side project, cartography, product design]
 summary: I built a 3D globe toy for kids from scratch, with ten landmark models you can fly to. The hardest problem wasn't the 3D, it was how to draw a world map that doesn't editorialize on contested borders.
+image: /writing/terra-toy-the-globe-that-tries-not-to-pick-a-side/og.png
 ---
 
 I wanted to build something for the kids in the family: a globe you can spin, zoom into, and land on a handful of real places. Not a geography quiz, just a toy. There's a well-known concept for this kind of thing (myearthtoy.com), but I didn't want to reuse anyone's assets or code. I built my own: original landmark geometry, own interaction design, own data pipeline. The result is Terra Toy, live at terra-toy.heyvaibhav.dev.

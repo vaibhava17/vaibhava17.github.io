@@ -14,5 +14,9 @@ export function ViewShell({
   children: React.ReactNode
 }) {
   const { view } = useView()
-  return view === "machine" ? <MachineView markdown={markdown} source={source} /> : <>{children}</>
+  return view === "machine" ? (
+    <MachineView markdown={markdown} source={source} />
+  ) : (
+    <div data-human>{children}</div>
+  )
 }

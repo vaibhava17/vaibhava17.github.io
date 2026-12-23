@@ -18,7 +18,11 @@ export function GET() {
   const lastmod = new Date().toISOString().slice(0, 10)
   const pages = [
     ...PAGES.map((p) => ({ ...p, lastmod })),
-    ...getPosts().map((p) => ({ path: `/writing/${p.slug}/`, priority: "0.7", lastmod: p.date })),
+    ...getPosts().map((p) => ({
+      path: `/writing/${p.slug}/`,
+      priority: "0.7",
+      lastmod: p.updated || p.date,
+    })),
   ]
   const urls = pages
     .map(
