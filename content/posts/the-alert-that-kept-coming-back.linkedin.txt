@@ -1,0 +1,15 @@
+My disk-space alert kept clearing and kept coming back. Here's the mistake I almost didn't notice.
+
+A routine health check on my agent server started flagging low disk space. A cleanup job cleared it, the alert went green, I moved on. Then it came back the same day. Then again, faster.
+
+My first instinct was reasonable and wrong: check more often, so if it happens again I catch it sooner. That felt like progress. It wasn't. A tighter check interval doesn't slow down whatever is actually filling the disk - it just shortens how long the system sits in the bad state before the same remedy runs again.
+
+The real question wasn't "how often should I check." It was "what's growing that the cleanup never touches." Once I looked at what was actually accumulating instead of just the total, the answer was obvious and the existing cleanup had simply never been scoped to cover it. Widening the cleanup, not tightening the schedule, is what actually stopped the pattern.
+
+The lesson generalizes past disk space: any alert with a built-in remedy can fool you this way. The remedy succeeding is evidence the remedy works. It is not evidence you found the cause. The tell is recurrence - a cause that's actually gone just stops showing up. A remedy being re-applied faster keeps recurring, with shorter gaps, until something forces the harder question.
+
+I have a standing rule for myself: on breakage, fix the root cause, not the workaround. It took several rounds of the same incident before I actually followed it instead of reaching for the easier version.
+
+Full write-up:
+
+#AIagents #reliability #infrastructure #incidentreview #LLMops
